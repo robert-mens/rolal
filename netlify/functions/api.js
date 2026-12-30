@@ -1,5 +1,6 @@
 // Netlify Function entry: wraps the Express app.
-// NETLIFY env var is set automatically by Netlify CI; PAYSTACK_SECRET_KEY enables live payments.
+// Mark hosted Netlify runtime explicitly before loading server modules (AWS Lambda does not always set process.env.NETLIFY at runtime).
+process.env.NETLIFY = process.env.NETLIFY || 'true';
 const serverless = require('serverless-http');
 const { app } = require('../../server/server');
 

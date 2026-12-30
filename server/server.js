@@ -39,12 +39,12 @@ app.use(express.json());
 
 // Standalone Mobile Money Invisible Gateway Test Page
 app.get('/test-momo.html', (req, res) => {
-  if (process.env.VERCEL) return res.status(404).end();
+  if (process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME) return res.status(404).end();
   res.sendFile(path.join(__dirname, 'test-momo.html'));
 });
 // Standalone SMS Test Page (disabled on hosted deployments)
 app.get(['/test-sms', '/test-sms.html'], (req, res) => {
-  if (process.env.NETLIFY || process.env.VERCEL) return res.status(404).end();
+  if (process.env.NETLIFY || process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) return res.status(404).end();
   res.sendFile(path.join(__dirname, 'test-sms.html'));
 });
 
@@ -135,14 +135,14 @@ db.initDatabase()
   });
 
 // Start simulation tick loop (not on serverless hosts)
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && !process.env.NETLIFY && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
   startTickLoop();
 }
 
 // Start HTTP server
 let server = null;
 let adminServer = null;
-if (process.env.NODE_ENV !== 'test-manual' && !process.env.VERCEL) {
+if (process.env.NODE_ENV !== 'test-manual' && !process.env.VERCEL && !process.env.NETLIFY && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
   server = app.listen(PORT, () => {
     console.log(`[Server] RolalBet UK Sportsbook API server running on port ${PORT}`);
     console.log(`[Server] SSE stream active at http://localhost:${PORT}/api/stream`);

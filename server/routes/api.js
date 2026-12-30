@@ -8,7 +8,7 @@ const router = express.Router();
 
 // Payments are enabled whenever a Paystack secret key is configured (works locally and on Vercel/Netlify).
 // Admin API is disabled on hosted deployments unless ADMIN_ENABLED=true is set.
-const IS_HOSTED = Boolean(process.env.VERCEL || process.env.NETLIFY);
+const IS_HOSTED = Boolean(process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const PAYMENTS_ENABLED = Boolean(process.env.PAYSTACK_SECRET_KEY) || process.env.PAYMENTS_ENABLED === 'true';
 router.use(['/wallet/gateway', '/admin'], (req, res, next) => {
   if (req.path.startsWith('/') && req.baseUrl !== undefined) {
@@ -192,7 +192,7 @@ async function resolveVisitorLocation(req) {
   }
 
   // 3. Look up the VISITOR's own IP (never the server's IP when hosted)
-  const hosted = Boolean(process.env.VERCEL || process.env.NETLIFY);
+  const hosted = Boolean(process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
   const lookupKey = isPrivateIp(clientIp) ? (hosted ? '' : 'local') : clientIp;
   if (lookupKey === '' && hosted) {
     // Hosted but no usable visitor IP: fail closed rather than guessing from the server's location
