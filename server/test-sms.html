@@ -3,523 +3,984 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RolalBet UK — SMS Gateway Tester (Vonage)</title>
+  <title>AkomaSMS — Gateway Testing Suite</title>
   <style>
+    :root {
+      --bg-dark: #0D1117;
+      --card-bg: #161B22;
+      --card-header: #1E242C;
+      --border: #30363D;
+      --border-accent: #3F4752;
+      --gold: #FFC107;
+      --gold-hover: #E6AE06;
+      --green: #10B981;
+      --red: #EF4444;
+      --blue: #3B82F6;
+      --text-main: #F0F6FC;
+      --text-muted: #8B949E;
+      --code-bg: #090D12;
+    }
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
     body {
-      background: #111418;
-      color: #F8F9FA;
+      background: var(--bg-dark);
+      color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       font-size: 13px;
       line-height: 1.5;
       min-height: 100vh;
-      padding-bottom: 60px;
+      padding-bottom: 80px;
     }
     header {
-      background: #1E222A;
-      border-bottom: 1px solid #2A2E35;
-      padding: 14px 24px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
     .header-inner {
-      max-width: 960px;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      background: #1F242C;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+    }
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .config-strip {
+      background: #11151C;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+    }
+    .config-inner {
+      max-width: 1100px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
+      font-size: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-badge {
-      width: 32px;
-      height: 32px;
-      background: #161920;
-      border: 1px solid #2A2E35;
-      border-radius: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #FFC107;
-      font-weight: 800;
-      font-size: 14px;
-    }
-    .brand h1 {
-      font-size: 15px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .brand span {
-      font-size: 11px;
-      color: #94A3B8;
-      display: block;
-    }
-    .nav-links {
+    .config-item {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .nav-link {
-      padding: 6px 12px;
-      border-radius: 2px;
+    .config-item label {
+      color: var(--text-muted);
+      font-weight: 600;
       font-size: 11px;
-      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      border: 1px solid #2A2E35;
-      background: #232832;
-      color: #F8F9FA;
-      text-decoration: none;
-      transition: background 0.15s;
     }
-    .nav-link:hover {
-      background: #2B313D;
+    .config-input {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      width: 320px;
     }
-    .nav-link-gold {
-      color: #FFC107;
-      border-color: rgba(255, 193, 7, 0.3);
+    .config-select {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 4px;
     }
     main {
-      max-width: 960px;
-      margin: 20px auto 0;
+      max-width: 1100px;
+      margin: 24px auto 0;
       padding: 0 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+    .full-width {
+      grid-column: 1 / -1;
     }
     .card {
-      background: #1E222A;
-      border: 1px solid #2A2E35;
-      border-radius: 3px;
-      padding: 18px 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
     }
-    .card-title {
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #F8F9FA;
-      margin-bottom: 12px;
+    .card-header {
+      background: var(--card-header);
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-    .config-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-    .config-item {
-      background: #161920;
-      border: 1px solid #2A2E35;
-      padding: 10px 12px;
-      border-radius: 2px;
-    }
-    .config-label {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #94A3B8;
-      margin-bottom: 3px;
-    }
-    .config-value {
-      font-size: 12px;
-      font-weight: 600;
-      color: #F8F9FA;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    .tabs {
-      display: flex;
-      gap: 4px;
-      background: #161920;
-      padding: 4px;
-      border-radius: 2px;
-      border: 1px solid #2A2E35;
-      margin-bottom: 16px;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 8px 12px;
-      background: transparent;
-      border: none;
-      color: #94A3B8;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      border-radius: 2px;
-      transition: all 0.15s;
-    }
-    .tab-btn.active {
-      background: #FFC107;
-      color: #111418;
-    }
-    .form-group {
-      margin-bottom: 14px;
-    }
-    label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #94A3B8;
-      margin-bottom: 6px;
-    }
-    input[type="text"], input[type="tel"], textarea, select {
-      width: 100%;
-      background: #161920;
-      border: 1px solid #2A2E35;
-      border-radius: 2px;
-      padding: 9px 12px;
+    .card-title {
       font-size: 13px;
-      color: #F8F9FA;
-      outline: none;
-      transition: border-color 0.15s;
-      font-family: inherit;
-    }
-    input[type="text"]:focus, input[type="tel"]:focus, textarea:focus, select:focus {
-      border-color: #FFC107;
-    }
-    .preview-box {
-      background: #161920;
-      border: 1px dashed #3A3F4A;
-      border-radius: 2px;
-      padding: 12px;
-      margin-top: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
-      color: #E2E8F0;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .btn {
-      padding: 9px 18px;
-      border-radius: 2px;
-      font-size: 12px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      border: 1px solid transparent;
-      display: inline-flex;
+      color: var(--text-main);
+      display: flex;
       align-items: center;
       gap: 8px;
-      transition: all 0.15s;
+      letter-spacing: 0.03em;
     }
-    .btn-green {
-      background: #00875A;
-      color: #FFFFFF;
+    .card-title .icon {
+      font-size: 15px;
     }
-    .btn-green:hover:not(:disabled) {
-      background: #00704A;
+    .card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-input, .form-textarea, .form-select {
+      background: #0D1117;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-main);
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    .form-textarea {
+      resize: vertical;
+      min-height: 80px;
+      font-family: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
     }
     .btn-gold {
-      background: #FFC107;
-      color: #111418;
+      background: var(--gold);
+      color: #0D1117;
     }
     .btn-gold:hover:not(:disabled) {
-      background: #E5AC00;
+      background: var(--gold-hover);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: #21262D;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #30363D;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 10px;
     }
     .btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
+      transform: none;
     }
-    .alert {
-      padding: 12px 14px;
-      border-radius: 2px;
-      margin-top: 14px;
-      font-size: 12px;
+    .chips {
       display: flex;
-      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      background: #21262D;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 3px 8px;
+      font-size: 11px;
+      color: #C9D1D9;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .chip:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .chip-gold {
+      background: rgba(255, 193, 7, 0.1);
+      border-color: rgba(255, 193, 7, 0.3);
+      color: var(--gold);
+    }
+    .notice {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 4px;
+      padding: 10px 14px;
+      font-size: 11px;
+      color: #93C5FD;
+      display: flex;
       gap: 10px;
+      align-items: flex-start;
+      line-height: 1.45;
     }
-    .alert-success {
-      background: rgba(0, 135, 90, 0.15);
-      border: 1px solid rgba(0, 135, 90, 0.4);
-      color: #4ADE80;
+    .notice-warn {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.25);
+      color: #FCD34D;
     }
-    .alert-error {
+    .sender-card {
+      background: #0E1217;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge-status {
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-status.approved {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .badge-status.pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: #F59E0B;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .badge-status.rejected {
       background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #F87171;
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.3);
     }
-    .otp-input {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 8px;
-      text-align: center;
-      color: #FFC107;
-      padding: 10px;
+    .char-count {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: ui-monospace, monospace;
+    }
+    .char-count.warning {
+      color: var(--gold);
     }
     .console-box {
-      background: #0B0D10;
-      border: 1px solid #232832;
-      border-radius: 2px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
       padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11px;
-      max-height: 280px;
+      max-height: 380px;
       overflow-y: auto;
-      color: #A0AEC0;
-      line-height: 1.6;
-    }
-    .log-line {
-      margin-bottom: 4px;
+      white-space: pre-wrap;
       word-break: break-all;
+      color: #A5D6FF;
     }
-    .log-success { color: #4ADE80; }
-    .log-error { color: #F87171; }
-    .log-info { color: #60A5FA; }
-    .log-warn { color: #FBBF24; }
+    .console-entry {
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .console-entry:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .console-time {
+      color: var(--text-muted);
+      margin-right: 6px;
+    }
+    .console-success { color: #7EE787; }
+    .console-error { color: #FFA198; }
+    .console-info { color: #79C0FF; }
+    .table-container {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: #11151C;
+      color: var(--text-muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
+
   <header>
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-badge">SMS</div>
+        <div class="brand-logo">A</div>
         <div>
-          <h1>RolalBet SMS Tester</h1>
-          <span>Vonage REST API Gateway Testing Utility</span>
+          <h1>AkomaSMS Test Gateway <span class="status-badge"><span class="status-dot"></span> LIVE API</span></h1>
+          <span>Direct & Proxy SMS Gateway Tester for RolalBet Platform</span>
         </div>
       </div>
-      <div class="nav-links">
-        <a class="nav-link" href="http://localhost:4001" target="_blank" rel="noopener">Admin Console</a>
-        <a class="nav-link nav-link-gold" href="http://localhost:5173" target="_blank" rel="noopener">Sportsbook</a>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-secondary btn-sm" onclick="checkApiHealth()">Ping Akoma</button>
+        <button class="btn btn-secondary btn-sm" onclick="fetchSenderIds()">Refresh Senders</button>
+        <button class="btn btn-secondary btn-sm" onclick="fetchRecentLogs()">Fetch Logs</button>
       </div>
     </div>
   </header>
 
+  <div class="config-strip">
+    <div class="config-inner">
+      <div class="config-item">
+        <label>API Key:</label>
+        <input type="text" id="apiKeyInput" class="config-input" placeholder="Uses backend .env AKOMA_API_KEY if blank" />
+      </div>
+      <div class="config-item">
+        <label>Dispatch Mode:</label>
+        <select id="dispatchMode" class="config-select">
+          <option value="proxy" selected>Local Backend Proxy (http://localhost:4000)</option>
+          <option value="direct">Direct Akoma (https://akomasms.com/api/v1)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
   <main>
-    <!-- Server & Gateway Config Card -->
+
+    <!-- Sender IDs Card -->
     <div class="card">
-      <div class="card-title">
-        <span>Target API Server</span>
-        <span style="font-size:11px; font-weight:normal; color:#94A3B8;">Choose which endpoint to test against</span>
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-        <input type="text" id="apiTarget" value="http://localhost:4000/api" readonly style="max-width:340px; background:#161920; color:#FFC107; font-weight:bold;" />
-        <button class="btn btn-gold" style="padding:7px 12px; font-size:11px;" onclick="testHealth()">Ping Local /health</button>
-      </div>
-
-      <div class="config-grid">
-        <div class="config-item">
-          <div class="config-label">SMS Provider</div>
-          <div class="config-value">Vonage (Nexmo REST API)</div>
+      <div class="card-header">
+        <div class="card-title">
+          <span class="icon">🏷️</span> Sender IDs on Akoma Account
         </div>
-        <div class="config-item">
-          <div class="config-label">Sender ID (from)</div>
-          <div class="config-value">RolalBet</div>
-        </div>
-        <div class="config-item">
-          <div class="config-label">API Key</div>
-          <div class="config-value">10f47f2a</div>
-        </div>
-        <div class="config-item">
-          <div class="config-label">Status</div>
-          <div class="config-value" id="statusPill" style="color:#4ADE80;">Ready to Test</div>
-        </div>
+        <button class="btn btn-secondary btn-sm" onclick="fetchSenderIds()">Refresh</button>
       </div>
-    </div>
-
-    <!-- Interactive Tabs -->
-    <div class="card">
-      <div class="tabs">
-        <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">1. Registration SMS Code Flow</button>
-        <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">2. Send Custom SMS Message</button>
-      </div>
-
-      <!-- TAB 1: Verification Code Flow -->
-      <div id="tab1Content">
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:18px;">
-          <!-- Step 1: Send Code -->
-          <div style="background:#161920; border:1px solid #2A2E35; border-radius:2px; padding:16px;">
-            <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:#FFC107; margin-bottom:12px;">
-              Step 1: Send SMS Code
-            </div>
-
-            <div class="form-group">
-              <label>Phone Number (UK or International)</label>
-              <input type="tel" id="smsPhone" value="+44 7700 900888" placeholder="e.g. +44 7700 900888 or 07700900888" oninput="updatePreview()" />
-              <div style="font-size:11px; color:#64748B; margin-top:4px;">
-                Accepts UK numbers starting with 07, +44, or any country code (+233, +1, etc.)
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>Recipient Name</label>
-              <input type="text" id="smsName" value="James Sterling" placeholder="Player Name" oninput="updatePreview()" />
-            </div>
-
-            <div class="form-group">
-              <label>SMS Message Preview</label>
-              <div class="preview-box" id="smsPreview">RolalBet UK: Hi James Sterling, your verification code is [6-DIGIT CODE]. Valid for 5 minutes. Do not share this code.</div>
-            </div>
-
-            <button class="btn btn-green" id="btnSendCode" onclick="sendSmsCode()">
-              <span>Send SMS Verification Code</span>
-            </button>
-          </div>
-
-          <!-- Step 2: Verify Code -->
-          <div style="background:#161920; border:1px solid #2A2E35; border-radius:2px; padding:16px;">
-            <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:#FFC107; margin-bottom:12px;">
-              Step 2: Verify Received Code
-            </div>
-
-            <div class="form-group">
-              <label>Target Phone</label>
-              <input type="text" id="verifyPhone" readonly style="color:#94A3B8; background:#1E222A;" placeholder="Send code first..." />
-            </div>
-
-            <div class="form-group">
-              <label>Enter 6-Digit Code</label>
-              <input type="text" id="verifyCode" class="otp-input" maxlength="6" placeholder="------" />
-            </div>
-
-            <button class="btn btn-gold" id="btnVerifyCode" onclick="verifySmsCode()">
-              <span>Verify Code Against DB</span>
-            </button>
-
-            <div id="verifyResult"></div>
+      <div class="card-body">
+        <div class="notice notice-warn">
+          <span>⚠️</span>
+          <div>
+            <strong>Akoma Requirement:</strong> Every SMS must specify an approved <code>sender</code> ID. Senders with status <strong>pending</strong> cannot be used to dispatch SMS until approved on the AkomaSMS dashboard.
           </div>
         </div>
 
-        <div id="sendResult"></div>
-      </div>
+        <div id="senderList" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="color:var(--text-muted); font-size:12px;">Loading sender IDs...</div>
+        </div>
 
-      <!-- TAB 2: Custom SMS -->
-      <div id="tab2Content" style="display:none;">
-        <div style="background:#161920; border:1px solid #2A2E35; border-radius:2px; padding:16px;">
-          <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:#FFC107; margin-bottom:12px;">
-            Send Custom SMS via Vonage
+        <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:4px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">
+            Request New Sender ID
           </div>
-
-          <div class="form-group">
-            <label>Recipient Mobile Number</label>
-            <input type="tel" id="customPhone" placeholder="e.g. +44 7700 900888 or +233..." />
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+            <input type="text" id="newSenderName" class="form-input" placeholder="Sender ID (e.g. RolalBet)" maxlength="11" />
+            <input type="text" id="newSenderPurpose" class="form-input" placeholder="Purpose (e.g. OTP verification)" />
           </div>
-
-          <div class="form-group">
-            <label>Custom Message Text</label>
-            <textarea id="customText" rows="3" placeholder="Type your test message here..." oninput="updateCharCount()"></textarea>
-            <div style="font-size:11px; color:#64748B; margin-top:4px; display:flex; justify-content:space-between;">
-              <span>Sender ID: RolalBet</span>
-              <span id="charCount">0 / 160 characters (1 SMS)</span>
-            </div>
-          </div>
-
-          <button class="btn btn-green" id="btnSendCustom" onclick="sendCustomSms()">
-            <span>Send Custom SMS Now</span>
+          <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="requestNewSenderId()" id="btnRequestSender">
+            Submit Sender ID for Approval
           </button>
-
-          <div id="customResult"></div>
         </div>
       </div>
     </div>
 
-    <!-- Live Event Log Console -->
+    <!-- Quick OTP Verification Test -->
     <div class="card">
-      <div class="card-title">
-        <span>Live Request & Network Diagnostic Log</span>
-        <button class="btn" style="padding:4px 8px; font-size:10px;" onclick="clearLog()">Clear Log</button>
+      <div class="card-header">
+        <div class="card-title">
+          <span class="icon">🔐</span> 6-Digit OTP Verification Tester
+        </div>
+        <span style="font-size:10px; color:var(--gold); font-weight:700;">ROLALBET OTP FLOW</span>
       </div>
-      <div class="console-box" id="consoleBox">
-        <div class="log-line log-info">[System] RolalBet SMS Diagnostic Console initialized.</div>
+      <div class="card-body">
+        <div class="notice">
+          <span>ℹ️</span>
+          <div>
+            Tests the full registration OTP SMS delivery and verifies against the PostgreSQL database.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Recipient Phone Number (E.164)</label>
+          <input type="text" id="otpPhone" class="form-input" placeholder="+233241234567 or +447700900123" />
+          <div class="chips">
+            <span class="chip" onclick="setPhonePrefix('otpPhone', '+233')">+233 (Ghana)</span>
+            <span class="chip" onclick="setPhonePrefix('otpPhone', '+44')">+44 (UK)</span>
+            <span class="chip" onclick="setPhonePrefix('otpPhone', '+1')">+1 (US)</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Player Name</label>
+          <input type="text" id="otpName" class="form-input" value="James Sterling" />
+        </div>
+
+        <button class="btn btn-gold" id="btnSendOtp" onclick="sendOtpTest()">
+          Generate & Send OTP via AkomaSMS
+        </button>
+
+        <div id="otpResult" style="margin-top:4px;"></div>
+
+        <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:6px;">
+          <label style="font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px; display:block;">
+            Verify Received Code
+          </label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="verifyOtpCode" class="form-input" placeholder="Enter 6-digit code" maxlength="6" style="letter-spacing:4px; font-weight:bold; font-size:16px;" />
+            <button class="btn btn-secondary" onclick="verifyReceivedOtp()">Verify DB</button>
+          </div>
+          <div id="verifyResult" style="margin-top:6px;"></div>
+        </div>
       </div>
     </div>
+
+    <!-- Direct Custom SMS Sender -->
+    <div class="card full-width">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="icon">✉️</span> Custom SMS Message Dispatcher
+        </div>
+        <span style="font-size:11px; color:var(--text-muted);">POST /api/v1/sms/send</span>
+      </div>
+      <div class="card-body">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+          <div class="form-group">
+            <label>Sender ID</label>
+            <input type="text" id="customSender" class="form-input" value="RolalBet" placeholder="Approved Sender Name" />
+            <span style="font-size:10px; color:var(--text-muted);">Must be approved on your Akoma account.</span>
+          </div>
+          <div class="form-group">
+            <label>Recipient(s)</label>
+            <input type="text" id="customRecipients" class="form-input" placeholder="+233241234567, +233501234567" />
+            <span style="font-size:10px; color:var(--text-muted);">E.164 international format. Separate multiple with commas.</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <span>Message Content</span>
+            <span class="char-count" id="charCounter">0 chars / 0 segments</span>
+          </label>
+          <textarea id="customMessage" class="form-textarea" placeholder="Type your SMS message here..." oninput="updateCharCount()"></textarea>
+          <div class="chips">
+            <span class="chip" onclick="applyPreset('welcome')">Preset: Welcome Bonus</span>
+            <span class="chip" onclick="applyPreset('otp')">Preset: Security OTP</span>
+            <span class="chip" onclick="applyPreset('payout')">Preset: Withdrawal Approved</span>
+            <span class="chip" onclick="applyPreset('short')">Preset: Quick Test</span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="btn btn-gold" id="btnSendCustom" onclick="dispatchCustomSms()" style="flex:1;">
+            Dispatch SMS via AkomaSMS
+          </button>
+          <button class="btn btn-secondary" onclick="document.getElementById('customMessage').value=''; updateCharCount();">
+            Clear
+          </button>
+        </div>
+
+        <div id="customDispatchResult"></div>
+      </div>
+    </div>
+
+    <!-- Live Console & Raw Response -->
+    <div class="card full-width">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="icon">🖥️</span> Real-Time Gateway Activity & Response Inspector
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="clearConsole()">Clear Logs</button>
+          <button class="btn btn-secondary btn-sm" onclick="copyConsole()">Copy Output</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="console-box" id="consoleOutput"></div>
+      </div>
+    </div>
+
+    <!-- Recent Logs Table -->
+    <div class="card full-width">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="icon">📜</span> Akoma SMS History & Outbound Logs
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="fetchRecentLogs()">Fetch Latest Logs</button>
+      </div>
+      <div class="card-body">
+        <div class="table-container">
+          <table id="logsTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Sender</th>
+                <th>Recipient</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Cost</th>
+                <th>Date / Time</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody">
+              <tr>
+                <td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">
+                  Click "Fetch Latest Logs" to load recent outbound messages from AkomaSMS.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <script>
-    let API_BASE = document.getElementById('apiTarget').value;
+    const DEFAULT_KEY = '';
+    let currentSenderIds = [];
 
-    function updateApiBase() {
-      API_BASE = document.getElementById('apiTarget').value;
-      log('info', 'Switched target API to: ' + API_BASE);
+    function getApiKey() {
+      return document.getElementById('apiKeyInput').value.trim();
     }
 
-    function switchTab(tabIndex) {
-      document.getElementById('tab1Content').style.display = tabIndex === 1 ? 'block' : 'none';
-      document.getElementById('tab2Content').style.display = tabIndex === 2 ? 'block' : 'none';
-      document.getElementById('tabBtn1').className = 'tab-btn' + (tabIndex === 1 ? ' active' : '');
-      document.getElementById('tabBtn2').className = 'tab-btn' + (tabIndex === 2 ? ' active' : '');
+    function getMode() {
+      return document.getElementById('dispatchMode').value;
     }
 
-    function updatePreview() {
-      const name = document.getElementById('smsName').value.trim() || 'Player';
-      document.getElementById('smsPreview').textContent =
-        'RolalBet UK: Hi ' + name + ', your verification code is [6-DIGIT CODE]. Valid for 5 minutes. Do not share this code.';
+    function log(type, title, data) {
+      const consoleBox = document.getElementById('consoleOutput');
+      const time = new Date().toLocaleTimeString();
+      const div = document.createElement('div');
+      div.className = 'console-entry';
+
+      let colorClass = 'console-info';
+      if (type === 'success') colorClass = 'console-success';
+      if (type === 'error') colorClass = 'console-error';
+
+      let formattedData = '';
+      if (data !== undefined) {
+        if (typeof data === 'object') {
+          try {
+            formattedData = '\n' + JSON.stringify(data, null, 2);
+          } catch(e) {
+            formattedData = '\n' + String(data);
+          }
+        } else {
+          formattedData = '\n' + String(data);
+        }
+      }
+
+      div.innerHTML = `<span class="console-time">[${time}]</span><strong class="${colorClass}">${title}</strong>${formattedData}`;
+      consoleBox.appendChild(div);
+      consoleBox.scrollTop = consoleBox.scrollHeight;
+    }
+
+    function clearConsole() {
+      document.getElementById('consoleOutput').innerHTML = '';
+      log('info', 'Console cleared', '');
+    }
+
+    function copyConsole() {
+      const text = document.getElementById('consoleOutput').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Console output copied to clipboard');
+      });
+    }
+
+    function setPhonePrefix(inputId, prefix) {
+      const input = document.getElementById(inputId);
+      if (!input.value.startsWith(prefix)) {
+        input.value = prefix;
+      }
+      input.focus();
     }
 
     function updateCharCount() {
-      const text = document.getElementById('customText').value;
-      const len = text.length;
-      const count = Math.ceil(len / 160) || 1;
-      document.getElementById('charCount').textContent = len + ' / ' + (count * 160) + ' characters (' + count + ' SMS)';
-    }
-
-    function log(type, msg, obj) {
-      const box = document.getElementById('consoleBox');
-      const time = new Date().toLocaleTimeString();
-      const div = document.createElement('div');
-      div.className = 'log-line ' + (type === 'error' ? 'log-error' : type === 'success' ? 'log-success' : type === 'warn' ? 'log-warn' : 'log-info');
-      div.textContent = '[' + time + '] ' + msg;
-      if (obj) {
-        div.textContent += ' ' + (typeof obj === 'string' ? obj : JSON.stringify(obj));
+      const text = document.getElementById('customMessage').value;
+      const count = text.length;
+      const segments = count === 0 ? 0 : (count <= 160 ? 1 : Math.ceil(count / 153));
+      const counter = document.getElementById('charCounter');
+      counter.textContent = `${count} chars / ${segments} segment${segments !== 1 ? 's' : ''}`;
+      if (count > 160) {
+        counter.classList.add('warning');
+      } else {
+        counter.classList.remove('warning');
       }
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
     }
 
-    function clearLog() {
-      document.getElementById('consoleBox').innerHTML = '<div class="log-line log-info">[System] Log cleared.</div>';
+    function applyPreset(name) {
+      const textarea = document.getElementById('customMessage');
+      if (name === 'welcome') {
+        textarea.value = 'RolalBet UK: Welcome! Your deposit match bonus has been credited to your account. Bet responsibly. 18+ only. Begambleaware.org';
+      } else if (name === 'otp') {
+        const code = Math.floor(100000 + Math.random() * 900000);
+        textarea.value = `RolalBet UK: Your login verification code is ${code}. Valid for 5 minutes. Never disclose this code.`;
+      } else if (name === 'payout') {
+        textarea.value = 'RolalBet UK: Your withdrawal of £250.00 has been successfully processed and sent to your bank account.';
+      } else if (name === 'short') {
+        textarea.value = 'RolalBet Test SMS Gateway: Ping test successful via AkomaSMS.';
+      }
+      updateCharCount();
     }
 
-    async function testHealth() {
-      log('info', 'Pinging ' + API_BASE.replace('/api', '/health') + '...');
+    async function checkApiHealth() {
+      log('info', 'Pinging Akoma API...', 'GET https://akomasms.com/api/v1/sender-ids');
       try {
+        const apiKey = getApiKey();
+        let res, data;
         const start = Date.now();
-        const res = await fetch(API_BASE.replace('/api', '/health'));
-        const data = await res.json();
+
+        if (getMode() === 'proxy') {
+          res = await fetch(`/api/test/akoma-sender-ids?apiKey=${encodeURIComponent(apiKey)}`);
+          data = await res.json();
+        } else {
+          res = await fetch('https://akomasms.com/api/v1/sender-ids', {
+            method: 'GET',
+            headers: { 'x-api-key': apiKey, 'Accept': 'application/json' }
+          });
+          data = await res.json();
+        }
         const latency = Date.now() - start;
-        log('success', 'Health Check OK (' + latency + 'ms):', data);
+
+        if (res.ok && data.status === 'success') {
+          log('success', `Akoma API Connected (Latency: ${latency}ms)`, data);
+        } else {
+          log('error', `Akoma API Returned HTTP ${res.status}`, data);
+        }
       } catch (err) {
-        log('error', 'Health Check Failed:', err.message);
+        log('error', 'Akoma Connection Failed', err.message);
       }
     }
 
-    async function sendSmsCode() {
-      const phone = document.getElementById('smsPhone').value.trim();
-      const fullName = document.getElementById('smsName').value.trim();
-      const btn = document.getElementById('btnSendCode');
-      const resContainer = document.getElementById('sendResult');
+    async function fetchSenderIds() {
+      const listEl = document.getElementById('senderList');
+      listEl.innerHTML = '<div style="color:var(--text-muted); font-size:12px;">Fetching registered sender IDs...</div>';
 
-      if (!phone) {
-        alert('Please enter a mobile phone number');
+      try {
+        const apiKey = getApiKey();
+        let res, data;
+
+        if (getMode() === 'proxy') {
+          res = await fetch(`/api/test/akoma-sender-ids?apiKey=${encodeURIComponent(apiKey)}`);
+          data = await res.json();
+          if (data.data) data = data.data;
+        } else {
+          res = await fetch('https://akomasms.com/api/v1/sender-ids', {
+            headers: { 'x-api-key': apiKey, 'Accept': 'application/json' }
+          });
+          data = await res.json();
+        }
+
+        const senders = (data.data && data.data.sender_ids) || [];
+        currentSenderIds = senders;
+        log('info', `Fetched ${senders.length} sender IDs from Akoma`, data);
+
+        if (senders.length === 0) {
+          listEl.innerHTML = `
+            <div style="background:#11151C; padding:12px; border-radius:4px; border:1px solid var(--border); color:var(--text-muted); font-size:12px;">
+              No sender IDs registered yet. Use the form below to request a sender ID (e.g. <code>RolalBet</code>).
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = senders.map(s => `
+          <div class="sender-card">
+            <div>
+              <strong style="color:var(--text-main); font-size:13px;">${s.sender_id}</strong>
+              <div style="font-size:10px; color:var(--text-muted);">
+                Created: ${s.created_at ? new Date(s.created_at).toLocaleString() : 'N/A'}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge-status ${s.status}">${s.status}</span>
+              ${s.status === 'approved' ? `<button class="btn btn-secondary btn-sm" onclick="selectSender('${s.sender_id}')">Select</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        const approved = senders.find(s => s.status === 'approved');
+        if (approved) {
+          document.getElementById('customSender').value = approved.sender_id;
+        } else if (senders.length > 0) {
+          document.getElementById('customSender').value = senders[0].sender_id;
+        }
+
+      } catch (err) {
+        listEl.innerHTML = `<div style="color:var(--red); font-size:12px;">Failed to load senders: ${err.message}</div>`;
+        log('error', 'Fetch Sender IDs Failed', err.message);
+      }
+    }
+
+    function selectSender(name) {
+      document.getElementById('customSender').value = name;
+      log('info', `Selected Sender ID: ${name}`);
+    }
+
+    async function requestNewSenderId() {
+      const senderId = document.getElementById('newSenderName').value.trim();
+      const purpose = document.getElementById('newSenderPurpose').value.trim();
+      const btn = document.getElementById('btnRequestSender');
+
+      if (!senderId || !purpose) {
+        alert('Please provide both Sender ID name and purpose.');
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = 'Sending SMS via Vonage...';
+      btn.textContent = 'Submitting...';
+      log('info', `Submitting Sender ID request: ${senderId}`, { senderId, purpose });
+
+      try {
+        const apiKey = getApiKey();
+        let res, data;
+
+        if (getMode() === 'proxy') {
+          res = await fetch('/api/test/akoma-sender-ids', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ apiKey, senderId, purpose })
+          });
+          data = await res.json();
+        } else {
+          res = await fetch('https://akomasms.com/api/v1/sender-ids', {
+            method: 'POST',
+            headers: {
+              'x-api-key': apiKey,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({ sender_id: senderId, purpose })
+          });
+          data = await res.json();
+        }
+
+        if (res.ok && (data.status === 'success' || data.success)) {
+          log('success', `Sender ID "${senderId}" submitted successfully!`, data);
+          alert(`Sender ID "${senderId}" submitted for approval.`);
+          document.getElementById('newSenderName').value = '';
+          document.getElementById('newSenderPurpose').value = '';
+          fetchSenderIds();
+        } else {
+          log('error', 'Sender ID Submission Rejected', data);
+          alert('Submission failed: ' + (data.message || JSON.stringify(data.errors || data)));
+        }
+      } catch (err) {
+        log('error', 'Sender Request Error', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Sender ID for Approval';
+      }
+    }
+
+    async function dispatchCustomSms() {
+      const sender = document.getElementById('customSender').value.trim();
+      const recipientsRaw = document.getElementById('customRecipients').value.trim();
+      const message = document.getElementById('customMessage').value.trim();
+      const btn = document.getElementById('btnSendCustom');
+      const resContainer = document.getElementById('customDispatchResult');
+
+      if (!recipientsRaw || !message) {
+        alert('Please fill in both recipients and message content.');
+        return;
+      }
+
+      const recipients = recipientsRaw.split(',').map(r => r.trim()).filter(Boolean);
+      btn.disabled = true;
+      btn.textContent = 'Transmitting SMS...';
       resContainer.innerHTML = '';
-      log('info', 'POST /auth/send-sms-code payload:', { phone, fullName });
+
+      log('info', 'Dispatching SMS Request...', {
+        sender,
+        recipients,
+        messageLength: message.length,
+        mode: getMode()
+      });
+
+      try {
+        const apiKey = getApiKey();
+        let res, data;
+        const start = Date.now();
+
+        if (getMode() === 'proxy') {
+          res = await fetch('/api/test/akoma-sms', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ apiKey, sender, recipients, message })
+          });
+          data = await res.json();
+        } else {
+          res = await fetch('https://akomasms.com/api/v1/sms/send', {
+            method: 'POST',
+            headers: {
+              'x-api-key': apiKey,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              sender: sender || 'RolalBet',
+              message,
+              recipients
+            })
+          });
+          data = await res.json();
+        }
+        const latency = Date.now() - start;
+
+        if (res.ok && (data.success || data.status === 'success')) {
+          log('success', `SMS Delivered Successfully (${latency}ms)!`, data);
+          resContainer.innerHTML = `
+            <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:4px; padding:12px; margin-top:10px; color:var(--green);">
+              <strong>SMS Dispatched Successfully!</strong><br />
+              <span style="font-size:11px; opacity:0.85;">Recipients: ${recipients.join(', ')} | Latency: ${latency}ms</span>
+            </div>
+          `;
+          fetchRecentLogs();
+        } else {
+          log('error', `Akoma Error HTTP ${res.status}:`, data);
+          if (res.status === 402 || (data.details && data.details.error_code === 'BALANCE_INSUFFICIENT')) {
+            resContainer.innerHTML = `
+              <div style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.4); border-radius:4px; padding:12px; margin-top:10px; color:#FCD34D;">
+                <strong>⚠️ Insufficient SMS Credits (Balance: 0)</strong><br />
+                <span>Your Akoma account has run out of SMS credits. Top up credits on <a href="https://akomasms.com/dashboard/billing" target="_blank" style="color:#FFC107; text-decoration:underline;">akomasms.com</a> to resume sending.</span>
+              </div>
+            `;
+            return;
+          }
+          const errDetail = data.error || (data.errors && JSON.stringify(data.errors)) || data.message || 'Unknown error';
+          resContainer.innerHTML = `
+            <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:4px; padding:12px; margin-top:10px; color:var(--red);">
+              <strong>SMS Dispatch Failed (HTTP ${res.status}):</strong><br />
+              <code>${errDetail}</code>
+            </div>
+          `;
+        }
+      } catch (err) {
+        log('error', 'Network or CORS Error', err.message);
+        resContainer.innerHTML = `
+          <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:4px; padding:12px; margin-top:10px; color:var(--red);">
+            <strong>Network Error:</strong> ${err.message}<br />
+            <span style="font-size:11px;">If CORS failed, switch Dispatch Mode to "Local Backend Proxy".</span>
+          </div>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Dispatch SMS via AkomaSMS';
+      }
+    }
+
+    async function sendOtpTest() {
+      const phone = document.getElementById('otpPhone').value.trim();
+      const fullName = document.getElementById('otpName').value.trim();
+      const btn = document.getElementById('btnSendOtp');
+      const resContainer = document.getElementById('otpResult');
+
+      if (!phone) {
+        alert('Please enter a recipient phone number.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Generating & Sending OTP...';
+      resContainer.innerHTML = '';
+      log('info', 'POST /auth/send-sms-code request', { phone, fullName });
 
       try {
         const start = Date.now();
-        const res = await fetch(API_BASE + '/auth/send-sms-code', {
+        const res = await fetch('/api/auth/send-sms-code', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ phone, fullName })
@@ -528,164 +989,126 @@
         const latency = Date.now() - start;
 
         if (res.ok && data.success) {
-          log('success', 'SMS Sent successfully (' + latency + 'ms):', data);
-          document.getElementById('verifyPhone').value = phone;
-          resContainer.innerHTML =
-            '<div class="alert alert-success">' +
-              '<div>' +
-                '<strong>SMS Sent via Vonage!</strong><br />' +
-                data.message + '<br />' +
-                '<span style="font-size:11px; opacity:0.8;">Expires in ' + (data.expiresInSeconds || 300) + ' seconds. Check your phone for the 6-digit code.</span>' +
-              '</div>' +
-            '</div>';
+          log('success', `OTP SMS Dispatched (${latency}ms)`, data);
+          resContainer.innerHTML = `
+            <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:4px; padding:10px; color:var(--green); font-size:12px;">
+              <strong>OTP Sent!</strong> ${data.message || 'Check recipient phone.'}<br />
+              <span style="font-size:10px; opacity:0.8;">Expires in ${data.expiresInSeconds || 300} seconds.</span>
+            </div>
+          `;
         } else {
-          log('error', 'Vonage SMS failed HTTP ' + res.status + ':', data);
-          resContainer.innerHTML =
-            '<div class="alert alert-error">' +
-              '<div>' +
-                '<strong>Failed to send SMS</strong><br />' +
-                (data.error || 'Unknown error occurred') +
-              '</div>' +
-            '</div>';
+          log('error', `OTP Dispatch Failed (${res.status})`, data);
+          resContainer.innerHTML = `
+            <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:4px; padding:10px; color:var(--red); font-size:12px;">
+              <strong>Failed:</strong> ${data.error || 'Could not send OTP code.'}
+            </div>
+          `;
         }
       } catch (err) {
-        log('error', 'Network or CORS Error:', err.message);
-        resContainer.innerHTML =
-          '<div class="alert alert-error">' +
-            '<div>' +
-              '<strong>Network Error</strong><br />' +
-              err.message + ' (Make sure the backend is running at ' + API_BASE + ')' +
-            '</div>' +
-          '</div>';
+        log('error', 'OTP Request Error', err.message);
+        resContainer.innerHTML = `
+          <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:4px; padding:10px; color:var(--red); font-size:12px;">
+            <strong>Error:</strong> ${err.message}
+          </div>
+        `;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Send SMS Verification Code';
+        btn.textContent = 'Generate & Send OTP via AkomaSMS';
       }
     }
 
-    async function verifySmsCode() {
-      const phone = document.getElementById('verifyPhone').value.trim() || document.getElementById('smsPhone').value.trim();
-      const code = document.getElementById('verifyCode').value.trim();
-      const btn = document.getElementById('btnVerifyCode');
+    async function verifyReceivedOtp() {
+      const phone = document.getElementById('otpPhone').value.trim();
+      const code = document.getElementById('verifyOtpCode').value.trim();
       const resContainer = document.getElementById('verifyResult');
 
       if (!code || code.length !== 6) {
-        alert('Please enter a 6-digit verification code');
+        alert('Please enter a 6-digit code.');
         return;
       }
 
-      btn.disabled = true;
-      btn.textContent = 'Verifying with PostgreSQL...';
-      resContainer.innerHTML = '';
-      log('info', 'POST /auth/verify-sms-code payload:', { phone, code });
+      log('info', 'Verifying OTP Code in PostgreSQL...', { phone, code });
 
       try {
-        const start = Date.now();
-        const res = await fetch(API_BASE + '/auth/verify-sms-code', {
+        const res = await fetch('/api/auth/verify-sms-code', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ phone, code })
         });
         const data = await res.json();
-        const latency = Date.now() - start;
 
         if (res.ok && data.success) {
-          log('success', 'Code Verified successfully (' + latency + 'ms):', data);
-          resContainer.innerHTML =
-            '<div class="alert alert-success">' +
-              '<div>' +
-                '<strong>Code Verified!</strong><br />' +
-                data.message +
-              '</div>' +
-            '</div>';
+          log('success', 'OTP Code Verified Successfully!', data);
+          resContainer.innerHTML = `
+            <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:4px; padding:10px; color:var(--green); font-size:12px;">
+              <strong>Verification Passed!</strong> Code is valid in database.
+            </div>
+          `;
         } else {
-          log('error', 'Code Verification failed HTTP ' + res.status + ':', data);
-          resContainer.innerHTML =
-            '<div class="alert alert-error">' +
-              '<div>' +
-                '<strong>Invalid Code</strong><br />' +
-                (data.error || 'The code entered does not match or has expired.') +
-              '</div>' +
-            '</div>';
+          log('error', 'Code Verification Failed', data);
+          resContainer.innerHTML = `
+            <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:4px; padding:10px; color:var(--red); font-size:12px;">
+              <strong>Invalid:</strong> ${data.error || 'Code invalid or expired.'}
+            </div>
+          `;
         }
       } catch (err) {
-        log('error', 'Verification Request Error:', err.message);
-        resContainer.innerHTML =
-          '<div class="alert alert-error">' +
-            '<div>' +
-              '<strong>Request Error</strong><br />' +
-              err.message +
-            '</div>' +
-          '</div>';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Verify Code Against DB';
+        log('error', 'Verification Error', err.message);
       }
     }
 
-    async function sendCustomSms() {
-      const phone = document.getElementById('customPhone').value.trim();
-      const message = document.getElementById('customText').value.trim();
-      const btn = document.getElementById('btnSendCustom');
-      const resContainer = document.getElementById('customResult');
-
-      if (!phone || !message) {
-        alert('Please enter both recipient phone and message text');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Dispatching via Vonage...';
-      resContainer.innerHTML = '';
-      log('info', 'POST /test/send-sms payload:', { phone, message });
+    async function fetchRecentLogs() {
+      const tbody = document.getElementById('logsTableBody');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:16px;">Loading recent SMS transmission history...</td></tr>';
 
       try {
-        const start = Date.now();
-        const res = await fetch(API_BASE + '/test/send-sms', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone, message })
-        });
-        const data = await res.json();
-        const latency = Date.now() - start;
+        const apiKey = getApiKey();
+        let res, data;
 
-        if (res.ok && data.success) {
-          log('success', 'Custom SMS Delivered (' + latency + 'ms):', data);
-          resContainer.innerHTML =
-            '<div class="alert alert-success">' +
-              '<div>' +
-                '<strong>Custom SMS Sent!</strong><br />' +
-                'Message ID: ' + (data.messageId || 'N/A') + '<br />' +
-                'Sent to: ' + data.to +
-              '</div>' +
-            '</div>';
+        if (getMode() === 'proxy') {
+          res = await fetch(`/api/test/akoma-logs?apiKey=${encodeURIComponent(apiKey)}`);
+          data = await res.json();
+          if (data.data) data = data.data;
         } else {
-          log('error', 'Vonage failed HTTP ' + res.status + ':', data);
-          resContainer.innerHTML =
-            '<div class="alert alert-error">' +
-              '<div>' +
-                '<strong>Send Failed</strong><br />' +
-                (data.error || 'Unknown error') +
-              '</div>' +
-            '</div>';
+          res = await fetch('https://akomasms.com/api/v1/sms', {
+            headers: { 'x-api-key': apiKey, 'Accept': 'application/json' }
+          });
+          data = await res.json();
         }
+
+        const messages = (data.data) || [];
+        log('info', `Retrieved ${messages.length} messages from Akoma history`, data);
+
+        if (messages.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:16px;">No SMS logs found on this account yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = messages.map(m => `
+          <tr>
+            <td style="font-family:monospace; font-size:11px;">${(m.id || '').slice(0, 8)}...</td>
+            <td><strong>${m.sender || 'N/A'}</strong></td>
+            <td>${m.recipient || m.phone || 'N/A'}</td>
+            <td style="max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${m.message || ''}">${m.message || 'N/A'}</td>
+            <td><span class="badge-status ${m.status === 'delivered' ? 'approved' : 'pending'}">${m.status || 'sent'}</span></td>
+            <td>${m.cost || '0.00'}</td>
+            <td style="font-size:11px; color:var(--text-muted);">${m.created_at ? new Date(m.created_at).toLocaleString() : 'N/A'}</td>
+          </tr>
+        `).join('');
+
       } catch (err) {
-        log('error', 'Network Error:', err.message);
-        resContainer.innerHTML =
-          '<div class="alert alert-error">' +
-            '<div>' +
-              '<strong>Network Error</strong><br />' +
-              err.message +
-            '</div>' +
-          '</div>';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Send Custom SMS Now';
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--red); padding:16px;">Failed to fetch logs: ${err.message}</td></tr>`;
+        log('error', 'Fetch Logs Error', err.message);
       }
     }
 
-    document.getElementById('apiTarget').value = 'http://localhost:4000/api';
-    updateApiBase();
+    // Auto-init on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      log('info', 'AkomaSMS Gateway Testing Suite Initialized');
+      log('info', 'API Key Mode: Uses backend .env AKOMA_API_KEY (or enter key above)');
+      updateCharCount();
+      fetchSenderIds();
+    });
   </script>
 </body>
 </html>

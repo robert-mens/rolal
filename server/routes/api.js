@@ -67,8 +67,8 @@ router.get('/db-status', async (req, res) => {
     const result = await db.pool.query('SELECT current_database() AS db, current_user AS user, NOW() AS server_time');
     res.json({
       connected: true,
-      host: process.env.PG_HOST || 'pg-316fb7fc-rolal-bet.i.aivencloud.com',
-      port: Number(process.env.PG_PORT || 20177),
+      host: process.env.PG_HOST || 'pg-3d285950-rolalbet.i.aivencloud.com',
+      port: Number(process.env.PG_PORT || 21775),
       database: result.rows[0].db,
       user: result.rows[0].user,
       serverTime: result.rows[0].server_time
@@ -508,6 +508,77 @@ router.post('/test/send-sms', async (req, res) => {
       text: cleanMessage,
       sentAt: new Date().toISOString()
     });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+/**
+ * AkomaSMS Test & Management Endpoints (Local only, guarded by IS_HOSTED)
+ */
+router.post('/test/akoma-sms', async (req, res) => {
+  if (IS_HOSTED) return res.status(404).end();
+  try {
+    const { apiKey, sender, recipients, message } = req.body;
+    if (!message || !recipients) {
+      return res.status(400).json({ success: false, error: 'Recipients and message text are required.' });
+    }
+    const cleanRecipients = Array.isArray(recipients)
+      ? recipients.map(r => String(r).trim()).filter(Boolean)
+      : String(recipients).split(',').map(r => r.trim()).filter(Boolean);
+
+    if (cleanRecipients.length === 0) {
+      return res.status(400).json({ success: false, error: 'At least one recipient phone number is required.' });
+    }
+
+    const result = await smsService.sendViaAkoma({
+      to: cleanRecipients,
+      text: String(message).trim(),
+      sender: sender ? String(sender).trim() : undefined,
+      apiKey: apiKey ? String(apiKey).trim() : undefined
+    });
+
+    res.json({ success: true, ...result });
+  } catch (err) {
+    res.status(err.statusCode || 500).json({
+      success: false,
+      error: err.message,
+      details: err.details || null
+    });
+  }
+});
+
+router.get('/test/akoma-sender-ids', async (req, res) => {
+  if (IS_HOSTED) return res.status(404).end();
+  try {
+    const apiKey = req.query.apiKey;
+    const result = await smsService.getAkomaSenderIds(apiKey);
+    res.json({ success: true, ...result });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/test/akoma-sender-ids', async (req, res) => {
+  if (IS_HOSTED) return res.status(404).end();
+  try {
+    const { apiKey, senderId, purpose } = req.body;
+    if (!senderId) {
+      return res.status(400).json({ success: false, error: 'senderId is required.' });
+    }
+    const result = await smsService.requestAkomaSenderId({ apiKey, senderId, purpose });
+    res.json({ success: true, ...result });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.get('/test/akoma-logs', async (req, res) => {
+  if (IS_HOSTED) return res.status(404).end();
+  try {
+    const apiKey = req.query.apiKey;
+    const result = await smsService.getAkomaSmsLogs(apiKey);
+    res.json({ success: true, ...result });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

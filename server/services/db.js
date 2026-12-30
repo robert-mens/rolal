@@ -8,8 +8,8 @@ const { Pool } = require('pg');
 const crypto = require('crypto');
 
 const pool = new Pool({
-  host: process.env.PG_HOST || 'pg-316fb7fc-rolal-bet.i.aivencloud.com',
-  port: Number(process.env.PG_PORT || 20177),
+  host: process.env.PG_HOST || 'pg-3d285950-rolalbet.i.aivencloud.com',
+  port: Number(process.env.PG_PORT || 21775),
   database: process.env.PG_DATABASE || 'defaultdb',
   user: process.env.PG_USER || 'avnadmin',
   password: process.env.PG_PASSWORD,
@@ -155,6 +155,16 @@ async function initDatabase() {
       );
     `);
 
+    // 7. SMS Verifications table (for 5-min SMS registration auth codes)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS sms_verifications (
+        phone VARCHAR(64) PRIMARY KEY,
+        code VARCHAR(16) NOT NULL,
+        expires_at TIMESTAMPTZ NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+
     // 4. Ensure default UK Demo user exists
     const demoCheck = await client.query(
       `SELECT id FROM users WHERE email = $1 LIMIT 1`,
@@ -180,7 +190,7 @@ async function initDatabase() {
 
     await client.query('COMMIT');
     isConnected = true;
-    console.log('[Aiven PostgreSQL] Connected & schema verified on pg-316fb7fc-rolal-bet.i.aivencloud.com:20177/defaultdb');
+    console.log(`[Aiven PostgreSQL] Connected & schema verified on ${process.env.PG_HOST || 'pg-3d285950-rolalbet.i.aivencloud.com'}:${process.env.PG_PORT || 21775}/${process.env.PG_DATABASE || 'defaultdb'}`);
     return true;
   } catch (err) {
     await client.query('ROLLBACK');
